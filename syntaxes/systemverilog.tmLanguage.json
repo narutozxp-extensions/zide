@@ -1,0 +1,1720 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "SystemVerilog",
+    "scopeName": "source.systemverilog",
+    "fileTypes": [
+        "sv",
+        "svh"
+    ],
+    "information_for_contributors": [
+        "ZIDE grammar: scope vocabulary based on TerosHDL, with independent rules informed by Digital IDE.",
+        "Regex-based lexical highlighting; use a language server for resolved symbol types.",
+        "Revision 2: context-aware OR and SVA, continuous parameter declarations, typed casts, bounded macro bodies, and structural recovery. Ordinary identifiers and uppercase naming heuristic retained for TerosHDL compatibility.",
+        "Revision 3: factor reserved-word alternatives as prefix tries; use cheap syntax-shape lookahead before expensive keyword exclusions in speculative rules. No intentional scope changes."
+    ],
+    "patterns": [
+        {
+            "include": "#comments"
+        },
+        {
+            "include": "#strings"
+        },
+        {
+            "include": "#escaped-identifiers"
+        },
+        {
+            "include": "#directives"
+        },
+        {
+            "include": "#attributes"
+        },
+        {
+            "include": "#module-declaration"
+        },
+        {
+            "include": "#function-declaration"
+        },
+        {
+            "include": "#end-keywords"
+        },
+        {
+            "include": "#typedef"
+        },
+        {
+            "include": "#sva-declarations"
+        },
+        {
+            "include": "#named-declarations"
+        },
+        {
+            "include": "#parameter-declaration"
+        },
+        {
+            "include": "#bind-target"
+        },
+        {
+            "include": "#gate-instances"
+        },
+        {
+            "include": "#instances"
+        },
+        {
+            "include": "#port-type"
+        },
+        {
+            "include": "#interface-modport"
+        },
+        {
+            "include": "#user-types"
+        },
+        {
+            "include": "#expression"
+        }
+    ],
+    "repository": {
+        "psl": {
+            "patterns": [
+                {
+                    "begin": "(//)[ \\t]*(psl)\\b",
+                    "end": "$",
+                    "name": "meta.psl.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "comment.line.double-slash.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.psl.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?:eventually|property|restrict|sequence|default|negedge|posedge|always|assert|assume|before|stable|within|abort|clock|cover|never|until|fell|next|rose|psl)(?![A-Za-z0-9_$])",
+                            "name": "keyword.psl.systemverilog"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#numbers"
+                        },
+                        {
+                            "include": "#system-functions"
+                        },
+                        {
+                            "include": "#operators"
+                        },
+                        {
+                            "include": "#identifiers"
+                        }
+                    ],
+                    "contentName": "comment.line.double-slash.systemverilog"
+                },
+                {
+                    "begin": "(/\\*)[ \\t]*(psl)\\b",
+                    "end": "(\\*/)",
+                    "name": "meta.psl.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "comment.block.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.psl.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "1": {
+                            "name": "comment.block.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?:eventually|property|restrict|sequence|default|negedge|posedge|always|assert|assume|before|stable|within|abort|clock|cover|never|until|fell|next|rose|psl)(?![A-Za-z0-9_$])",
+                            "name": "keyword.psl.systemverilog"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#numbers"
+                        },
+                        {
+                            "include": "#system-functions"
+                        },
+                        {
+                            "include": "#operators"
+                        },
+                        {
+                            "include": "#identifiers"
+                        }
+                    ],
+                    "contentName": "comment.block.systemverilog"
+                }
+            ]
+        },
+        "comments": {
+            "patterns": [
+                {
+                    "include": "#psl"
+                },
+                {
+                    "begin": "/\\*",
+                    "end": "\\*/",
+                    "name": "comment.block.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.comment.systemverilog"
+                        }
+                    },
+                    "patterns": []
+                },
+                {
+                    "match": "(//)[^\\r\\n]*",
+                    "name": "comment.line.double-slash.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.definition.comment.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "strings": {
+            "patterns": [
+                {
+                    "begin": "\"",
+                    "end": "\"|(?<!\\\\)(?=\\r?$)",
+                    "name": "string.quoted.double.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\\\(?:[0-7]{1,3}|[xX][0-9a-fA-F]{1,2}|[^\\r\\n]|\\r?$)",
+                            "name": "constant.character.escape.systemverilog"
+                        },
+                        {
+                            "match": "%(?:%|[-+0 #]*[0-9]*(?:\\.[0-9]+)?[bBoOdDhHxXeEfFgGcCsStTvVuUzZmMpPlL])",
+                            "name": "constant.other.placeholder.systemverilog"
+                        }
+                    ]
+                }
+            ]
+        },
+        "escaped-identifiers": {
+            "patterns": [
+                {
+                    "match": "\\\\[^\\s]+",
+                    "name": "variable.other.escaped.systemverilog"
+                }
+            ]
+        },
+        "identifiers": {
+            "patterns": [
+                {
+                    "match": "[A-Za-z_][A-Za-z0-9_$]*"
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:[0-9][0-9_]*[ \\t]*)?\\'[sS]?[bB][ \\t]*[01xXzZ?][01xXzZ?_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:[0-9][0-9_]*[ \\t]*)?\\'[sS]?[oO][ \\t]*[0-7xXzZ?][0-7xXzZ?_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:[0-9][0-9_]*[ \\t]*)?\\'[sS]?[dD][ \\t]*(?:[0-9][0-9_]*|[xXzZ?]_*)(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:[0-9][0-9_]*[ \\t]*)?\\'[sS]?[hH][ \\t]*[0-9a-fA-FxXzZ?][0-9a-fA-FxXzZ?_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.systemverilog"
+                },
+                {
+                    "match": "'[01xXzZ](?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.bit.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:(?:[fmnpu]s|s))(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.time.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?[eE][+-]?[0-9][0-9_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.exp.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])[0-9][0-9_]*\\.[0-9][0-9_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.real.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])[0-9][0-9_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.numeric.decimal.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])[A-Z][A-Z0-9_]*(?![A-Za-z0-9_$])",
+                    "name": "constant.other.net.systemverilog"
+                }
+            ]
+        },
+        "macros": {
+            "patterns": [
+                {
+                    "match": "`(?:`|\\\\`\"|\"|[A-Za-z_][A-Za-z0-9_$]*)",
+                    "name": "constant.other.define.systemverilog"
+                }
+            ]
+        },
+        "directives": {
+            "patterns": [
+                {
+                    "begin": "(`define)[ \\t]+([A-Za-z_][A-Za-z0-9_$]*)",
+                    "end": "(?<!\\\\)(?=\\r?$)",
+                    "name": "meta.define.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "constant.other.define.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.type.define.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "\\\\(?=\\r?$)",
+                            "name": "constant.character.escape.systemverilog"
+                        },
+                        {
+                            "include": "#macro-string"
+                        },
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#system-functions"
+                        },
+                        {
+                            "include": "#macros"
+                        },
+                        {
+                            "include": "#casts"
+                        },
+                        {
+                            "include": "#scope-resolution"
+                        },
+                        {
+                            "include": "#keywords"
+                        },
+                        {
+                            "include": "#numbers"
+                        },
+                        {
+                            "include": "#operators"
+                        },
+                        {
+                            "include": "#identifiers"
+                        }
+                    ]
+                },
+                {
+                    "match": "(`(?:ifdef|ifndef|elsif|default_nettype))[ \\t]+([A-Za-z_][A-Za-z0-9_$]*)",
+                    "captures": {
+                        "1": {
+                            "name": "constant.other.preprocessor.systemverilog"
+                        },
+                        "2": {
+                            "name": "support.variable.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "begin": "`include(?![A-Za-z0-9_$])",
+                    "end": "(?=\\r?$)",
+                    "name": "meta.directive.include.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "constant.other.preprocessor.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#macros"
+                        },
+                        {
+                            "match": "<[^>\\r\\n]+>",
+                            "name": "string.quoted.other.systemverilog"
+                        }
+                    ]
+                },
+                {
+                    "match": "`(?:(?:begin_keywords|celldefine|de(?:fault_(?:decay_time|trireg_strength)|lay_mode_(?:distributed|path|unit|zero))|e(?:lse|nd(?:_keywords|celldefine|if|protect))|include|line|nounconnected_drive|pr(?:agma|otect)|resetall|timescale|un(?:connected_drive|def(?:ineall)?)))(?![A-Za-z0-9_$])",
+                    "name": "constant.other.preprocessor.systemverilog"
+                },
+                {
+                    "include": "#macros"
+                }
+            ]
+        },
+        "macro-string": {
+            "patterns": [
+                {
+                    "begin": "`\"",
+                    "end": "`\"|(?<!\\\\)(?=\\r?$)",
+                    "name": "string.quoted.double.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.string.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "`\\\\`\"|\\\\[^\\r\\n]",
+                            "name": "constant.character.escape.systemverilog"
+                        },
+                        {
+                            "include": "#macros"
+                        }
+                    ]
+                }
+            ]
+        },
+        "system-functions": {
+            "patterns": [
+                {
+                    "match": "\\$(?:[A-Za-z_][A-Za-z0-9_$]*)",
+                    "name": "support.function.systemverilog"
+                },
+                {
+                    "match": "\\$(?![A-Za-z0-9_$])",
+                    "name": "constant.other.queue.systemverilog"
+                }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:or)(?![A-Za-z0-9_$])",
+                    "name": "keyword.operator.logical.systemverilog"
+                },
+                {
+                    "match": "\\|->|\\|=>|#-#|#=#|##",
+                    "name": "keyword.sva.systemverilog"
+                },
+                {
+                    "match": "::",
+                    "name": "keyword.operator.scope.systemverilog"
+                },
+                {
+                    "match": ":=|:/|->>|->|=>|\\*>|\\+\\+|--",
+                    "name": "keyword.operator.other.systemverilog"
+                },
+                {
+                    "match": "\\+=|-=|\\*=|/=|%=",
+                    "name": "keyword.operator.arithmetic.systemverilog"
+                },
+                {
+                    "match": "&=|\\|=|\\^=",
+                    "name": "keyword.operator.bitwise.systemverilog"
+                },
+                {
+                    "match": "<<<=|>>>=|<<=|>>=|<<<?|>>>?",
+                    "name": "keyword.operator.bitwise.systemverilog"
+                },
+                {
+                    "match": "===|!==|==\\?|!=\\?|==|!=|<=|>=|=|<|>",
+                    "name": "keyword.operator.comparison.systemverilog"
+                },
+                {
+                    "match": "\\+:|-:",
+                    "name": "keyword.operator.bitwise.systemverilog"
+                },
+                {
+                    "match": "\\*\\*|\\+|-|\\*|/|%",
+                    "name": "keyword.operator.arithmetic.systemverilog"
+                },
+                {
+                    "match": "&&&|&&|\\|\\||!",
+                    "name": "keyword.operator.logical.systemverilog"
+                },
+                {
+                    "match": "~&|~\\||~\\^|\\^~|&|\\||\\^|~|\\?|:",
+                    "name": "keyword.operator.bitwise.systemverilog"
+                },
+                {
+                    "match": "[#@]|\\.(?![0-9])",
+                    "name": "keyword.operator.other.systemverilog"
+                },
+                {
+                    "match": "[,;]",
+                    "name": "punctuation.separator.systemverilog"
+                }
+            ]
+        },
+        "keywords": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:output|inout|input|ref)(?![A-Za-z0-9_$])",
+                    "name": "support.type.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:interconnect|shortreal|realtime|shortint|chandle|integer|longint|process|supply0|supply1|string|triand|trireg|logic|trior|uwire|byte|real|time|tri0|tri1|void|wand|wire|bit|int|reg|tri|var|wor)(?![A-Za-z0-9_$])",
+                    "name": "storage.type.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:(?:highz[01]|large|medium|pull[01]|s(?:igned|mall|trong[01])|unsigned|weak[01]))(?![A-Za-z0-9_$])",
+                    "name": "storage.modifier.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:(?:and|buf(?:if[01])?|cmos|n(?:and|mos|o(?:r|t(?:if[01])?))|p(?:mos|ull(?:down|up))|r(?:[cnp]mos|tran(?:if[01])?)|tran(?:if[01])?|x(?:nor|or)))(?![A-Za-z0-9_$])",
+                    "name": "support.type.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:randc?)(?![A-Za-z0-9_$])",
+                    "name": "storage.type.rand.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:null)(?![A-Za-z0-9_$])",
+                    "name": "support.constant.systemverilog"
+                },
+                {
+                    "match": "\\b(?:uvm_(?:transaction|component|monitor|driver|test|env|object|agent|sequence(?:_base|_item|_state)?|sequencer(?:_base)?|component_registry|analysis_(?:imp|port|export)|config_db|active_passive_enum|phase|verbosity|tlm_(?:analysis_)?fifo|report_server|objection|recorder|domain|reg(?:_field|_block)?|bitstream_t|radix_enum|printer|packer|comparer|scope_stack|factory|resource_db|callback|subscriber|scoreboard|event|barrier))(?![A-Za-z0-9_$])",
+                    "name": "storage.type.uvm.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:option|type_option)(?=\\.)",
+                    "name": "keyword.cover.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:(?:end(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|join(?:_(?:any|none))?))(?![A-Za-z0-9_$])",
+                    "name": "keyword.control.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:sync_accept_on|sync_reject_on|timeprecision|always_latch|illegal_bins|randsequence|s_eventually|s_until_with|always_comb|first_match|ignore_bins|macromodule|constraint|covergroup|coverpoint|eventually|implements|s_nexttime|throughout|until_with|wait_order|accept_on|always_ff|interface|intersect|primitive|reject_on|clocking|continue|function|nexttime|priority|property|randcase|restrict|s_always|sequence|timeunit|wildcard|checker|context|default|extends|foreach|forever|implies|initial|matches|modport|package|program|release|s_until|typedef|unique0|untyped|always|assert|assign|assume|before|binsof|expect|export|extern|global|import|inside|module|packed|repeat|return|static|strong|struct|tagged|unique|within|alias|begin|break|casex|casez|class|cover|cross|final|force|solve|super|union|until|while|bind|bins|case|dist|else|enum|fork|pure|soft|task|this|type|wait|weak|with|for|iff|let|new|do|if)(?![A-Za-z0-9_$])",
+                    "name": "keyword.control.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:pulsestyle_ondetect|pulsestyle_onevent|noshowcancelled|showcancelled|localparam|automatic|parameter|protected|specparam|deassign|defparam|generate|instance|scalared|vectored|disable|liblist|library|negedge|nettype|posedge|specify|virtual|config|design|genvar|ifnone|incdir|const|event|local|table|cell|edge|use)(?![A-Za-z0-9_$])",
+                    "name": "keyword.other.systemverilog"
+                }
+            ]
+        },
+        "scope-resolution": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(std)(::)",
+                    "captures": {
+                        "1": {
+                            "name": "support.class.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.scope.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])([A-Za-z_][A-Za-z0-9_$]*)(::)",
+                    "name": "meta.scope.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "support.type.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.scope.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "casts": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])((?:shortreal|realtime|shortint|chandle|integer|longint|string|logic|byte|real|time|bit|int|reg))(')(?=[ \\t]*\\()",
+                    "name": "meta.cast.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.cast.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])((?:unsigned|signed))(')(?=[ \\t]*\\()",
+                    "name": "meta.cast.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "storage.modifier.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.cast.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])((?:const))(')(?=[ \\t]*\\()",
+                    "name": "meta.cast.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.other.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.cast.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])([0-9][0-9_]*)(\\')(?=[ \\t]*\\()",
+                    "name": "meta.cast.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "constant.numeric.decimal.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.cast.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)'[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(')(?=[ \\t]*\\()",
+                    "name": "meta.cast.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.userdefined.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.cast.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "generic-functions": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=[A-Za-z_][A-Za-z0-9_$]*[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]*\\()",
+                    "name": "support.function.generic.systemverilog"
+                }
+            ]
+        },
+        "sva-repetition": {
+            "patterns": [
+                {
+                    "begin": "\\[(?:\\*|=|->|\\+)",
+                    "end": "\\]|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.sva.repetition.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.sva.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "keyword.sva.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "groups": {
+            "patterns": [
+                {
+                    "begin": "\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "end": "\\]|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.brackets.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.brackets.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.bitwise.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "keyword.operator.bitwise.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "assignment-pattern": {
+            "patterns": [
+                {
+                    "begin": "'\\{",
+                    "end": "\\}|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.struct.assign.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.other.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "keyword.operator.bitwise.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])([A-Za-z_][A-Za-z0-9_$]*)[ \\t]*(:)(?!:)",
+                            "captures": {
+                                "1": {
+                                    "name": "support.function.field.systemverilog"
+                                },
+                                "2": {
+                                    "name": "keyword.operator.other.systemverilog"
+                                }
+                            }
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "anonymous-struct": {
+            "patterns": [
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(struct|union)(?![A-Za-z0-9_$])",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|module|package))(?![A-Za-z0-9_$]))",
+                    "name": "meta.struct.anonymous.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#escaped-identifiers"
+                },
+                {
+                    "include": "#directives"
+                },
+                {
+                    "include": "#system-functions"
+                },
+                {
+                    "include": "#assignment-pattern"
+                },
+                {
+                    "include": "#casts"
+                },
+                {
+                    "include": "#scope-resolution"
+                },
+                {
+                    "include": "#anonymous-struct"
+                },
+                {
+                    "include": "#keywords"
+                },
+                {
+                    "include": "#generic-functions"
+                },
+                {
+                    "include": "#numbers"
+                },
+                {
+                    "include": "#attributes"
+                },
+                {
+                    "include": "#sva-repetition"
+                },
+                {
+                    "include": "#groups"
+                },
+                {
+                    "include": "#operators"
+                },
+                {
+                    "include": "#identifiers"
+                }
+            ]
+        },
+        "attributes": {
+            "patterns": [
+                {
+                    "begin": "\\(\\*(?!\\s*\\))",
+                    "end": "\\*\\)",
+                    "name": "meta.attribute.systemverilog",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.attribute.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.definition.attribute.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])[A-Za-z_][A-Za-z0-9_$]*(?=[ \\t]*(?:=|,|\\*\\)))",
+                            "name": "entity.other.attribute-name.systemverilog"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "parameter-declaration": {
+            "patterns": [
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(parameter|localparam|specparam)(?![A-Za-z0-9_$])",
+                    "end": "(?=[;)]|(?<![A-Za-z0-9_$])(?:parameter|localparam|specparam|input|output|inout|ref)(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.param.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.other.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#strings"
+                        },
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)[ \\t]*(?:\\[[^\\]\\r\\n;]*\\][ \\t]*)*(?:=(?!=)|[,;)]))(?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)(?=[ \\t]*(?:\\[[^\\]\\r\\n;]*\\][ \\t]*)*(?:=(?!=)|[,;)]))",
+                            "name": "constant.other.systemverilog"
+                        },
+                        {
+                            "begin": "=(?!=)",
+                            "end": "(?=[,;)]|(?<![A-Za-z0-9_$])(?:parameter|localparam|specparam|input|output|inout|ref)(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                            "beginCaptures": {
+                                "0": {
+                                    "name": "keyword.operator.comparison.systemverilog"
+                                }
+                            },
+                            "patterns": [
+                                {
+                                    "include": "#expression"
+                                }
+                            ]
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "interface-modport": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=[A-Za-z_][A-Za-z0-9_$]*\\.[A-Za-z_][A-Za-z0-9_$]*[ \\t]+(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)\\.([A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]+(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "captures": {
+                        "1": {
+                            "name": "storage.type.interface.systemverilog"
+                        },
+                        "2": {
+                            "name": "support.modport.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "port-type": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])((?<![A-Za-z0-9_$])(?:output|inout|input|ref)(?![A-Za-z0-9_$]))[ \\t]+([A-Za-z_][A-Za-z0-9_$]*)(::)((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]+(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)|[ \\t]*\\[)",
+                    "captures": {
+                        "1": {
+                            "name": "support.type.systemverilog"
+                        },
+                        "2": {
+                            "name": "support.type.scope.systemverilog"
+                        },
+                        "3": {
+                            "name": "keyword.operator.scope.systemverilog"
+                        },
+                        "4": {
+                            "name": "storage.type.interface.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])((?<![A-Za-z0-9_$])(?:output|inout|input|ref)(?![A-Za-z0-9_$]))[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]+(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)|[ \\t]*\\[)",
+                    "captures": {
+                        "1": {
+                            "name": "support.type.systemverilog"
+                        },
+                        "2": {
+                            "name": "storage.type.interface.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "header-expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#escaped-identifiers"
+                },
+                {
+                    "include": "#attributes"
+                },
+                {
+                    "include": "#directives"
+                },
+                {
+                    "include": "#parameter-declaration"
+                },
+                {
+                    "include": "#port-type"
+                },
+                {
+                    "include": "#interface-modport"
+                },
+                {
+                    "include": "#header-groups"
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "header-groups": {
+            "patterns": [
+                {
+                    "begin": "\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#header-expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(#)[ \\t]*\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "name": "meta.module-param.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.operator.param.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#header-expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "module-declaration": {
+            "patterns": [
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(module|macromodule)[ \\t]+(?:(automatic|static)[ \\t]+)?((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:endmodule|module|macromodule)(?![A-Za-z0-9_$]))",
+                    "name": "meta.module.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.other.systemverilog"
+                        },
+                        "3": {
+                            "name": "entity.name.type.module.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.expression.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#header-expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "function-declaration": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(task)[ \\t]+(?:(automatic|static)[ \\t]+)?((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=[ \\t]*;)",
+                    "name": "meta.task.simple.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "3": {
+                            "name": "entity.name.function.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(function|task)(?![A-Za-z0-9_$])",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|function|module|task))(?![A-Za-z0-9_$]))",
+                    "name": "meta.function.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.terminator.expression.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?:automatic|static)(?![A-Za-z0-9_$])",
+                            "name": "keyword.control.systemverilog"
+                        },
+                        {
+                            "match": "(?<![A-Za-z0-9_$])((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=[ \\t]*(?:\\(|;))",
+                            "name": "entity.name.function.systemverilog"
+                        },
+                        {
+                            "include": "#header-expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "end-keywords": {
+            "patterns": [
+                {
+                    "match": "((?<![A-Za-z0-9_$])(?:(?:end(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|join(?:_(?:any|none))?))(?![A-Za-z0-9_$]))(?:(?:[ \\t]*)(:)[ \\t]*((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)))?",
+                    "name": "meta.object.end.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.systemverilog"
+                        },
+                        "3": {
+                            "name": "entity.label.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(begin|fork)[ \\t]*(:)[ \\t]*((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "0": {
+                            "name": "meta.section.begin.systemverilog"
+                        },
+                        "1": {
+                            "name": "keyword.other.block.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.systemverilog"
+                        },
+                        "3": {
+                            "name": "entity.name.section.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "named-declarations": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(primitive)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.type.class.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:(virtual)[ \\t]+)?(class)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.class.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "3": {
+                            "name": "entity.name.type.class.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(package|interface|program|checker|constraint|covergroup)[ \\t]+(?:(?:automatic|static)[ \\t]+)?((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.type.class.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(extends|implements)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.other.inherited-class.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(sequence)[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.sequence.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.function.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(property)[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.sva.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.sva.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=[A-Za-z_][A-Za-z0-9_$]*[ \\t]*:[ \\t]*(?:assert|assume|cover|restrict|expect)(?![A-Za-z0-9_$]))((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)[ \\t]*(:)[ \\t]*(assert|assume|cover|restrict|expect)(?![A-Za-z0-9_$])",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.sva.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.systemverilog"
+                        },
+                        "3": {
+                            "name": "keyword.sva.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*[ \\t]*:[ \\t]*)?(?:coverpoint|cross)[ \\t]+)(?:((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)[ \\t]*(:)[ \\t]*)?(coverpoint|cross)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "entity.name.type.class.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.other.systemverilog"
+                        },
+                        "3": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "4": {
+                            "name": "entity.name.type.class.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(modport)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.definition.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "support.modport.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(let)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "name": "meta.function.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.function.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "typedef": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(typedef[ \\t]+class)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=[ \\t]*;)",
+                    "name": "meta.typedef.class.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.declaration.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(typedef)[ \\t]+(struct|union|enum)(?![A-Za-z0-9_$])",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|module|package))(?![A-Za-z0-9_$]))",
+                    "name": "meta.typedef.struct.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]*(?:\\[[^;\\]\\r\\n]*\\][ \\t]*)*;)",
+                            "name": "entity.name.function.systemverilog"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(typedef)(?![A-Za-z0-9_$])",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|module|package))(?![A-Za-z0-9_$]))",
+                    "name": "meta.typedef.simple.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]*(?:\\[[^;\\]\\r\\n]*\\][ \\t]*)*;)",
+                            "name": "entity.name.function.systemverilog"
+                        },
+                        {
+                            "include": "#scope-resolution"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "user-types": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*::)?[A-Za-z_][A-Za-z0-9_$]*[ \\t]+[A-Za-z_][A-Za-z0-9_$]*[ \\t]*[;,=\\[])(?:((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(::))?((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*)(?=[ \\t]+(?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*[ \\t]*(?:[;,=\\[]))",
+                    "name": "meta.userdefined.systemverilog",
+                    "captures": {
+                        "1": {
+                            "name": "support.type.scope.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.scope.systemverilog"
+                        },
+                        "3": {
+                            "name": "storage.type.userdefined.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "binding-expression": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])([A-Za-z_][A-Za-z0-9_$]*)(::)",
+                    "captures": {
+                        "1": {
+                            "name": "support.type.scope.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.scope.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "module-binding": {
+            "patterns": [
+                {
+                    "begin": "\\.((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))[ \\t]*\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.function.port.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#binding-expression"
+                        }
+                    ]
+                },
+                {
+                    "match": "\\.((?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=[ \\t]*[,)]|[ \\t]*$)",
+                    "captures": {
+                        "1": {
+                            "name": "support.function.port.implicit.systemverilog"
+                        }
+                    }
+                },
+                {
+                    "match": "\\.\\*",
+                    "name": "support.function.port.implicit.systemverilog"
+                }
+            ]
+        },
+        "module-param": {
+            "patterns": [
+                {
+                    "begin": "(#)[ \\t]*\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "name": "meta.module-param.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.operator.param.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#module-binding"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "instance-port-list": {
+            "patterns": [
+                {
+                    "begin": "\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:(?:a(?:lways_(?:comb|ff|latch)|ssign)|endmodule|final|initial))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#module-binding"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "instances": {
+            "patterns": [
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)[ \\t]*#[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=[ \\t]*#[ \\t]*\\()(?![ \\t]*#[ \\t]*\\([^()\\r\\n]*\\)[ \\t]+(?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))[A-Za-z_][A-Za-z0-9_$]*[ \\t]*;)",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|interface|module|p(?:ackage|rogram)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:always(?:_ff|_comb|_latch)?|initial|final|assign|module|macromodule|endmodule|endinterface|endclass|endpackage|endprogram)(?![A-Za-z0-9_$]))",
+                    "name": "meta.module.inst.param.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.module.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "include": "#module-param"
+                        },
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()",
+                            "name": "entity.name.type.module.systemverilog"
+                        },
+                        {
+                            "include": "#instance-port-list"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)[ \\t]+(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()",
+                    "end": ";|(?=(?<![A-Za-z0-9_$])(?:end(?:class|interface|module|p(?:ackage|rogram)))(?![A-Za-z0-9_$]))|(?=^[ \\t]*(?:always(?:_ff|_comb|_latch)?|initial|final|assign|module|macromodule|endmodule|endinterface|endclass|endpackage|endprogram)(?![A-Za-z0-9_$]))",
+                    "name": "meta.module.inst.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "storage.module.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.type.module.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()",
+                            "name": "entity.name.type.module.systemverilog"
+                        },
+                        {
+                            "include": "#instance-port-list"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "gate-instances": {
+            "patterns": [
+                {
+                    "begin": "(?:^[ \\t]*|(?<=;)[ \\t]*)((?:(?:and|buf(?:if[01])?|cmos|n(?:and|mos|o(?:r|t(?:if[01])?))|or|p(?:mos|ull(?:down|up))|r(?:[cnp]mos|tran(?:if[01])?)|tran(?:if[01])?|x(?:nor|or))))(?![A-Za-z0-9_$])(?=[ \\t]*(?:(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)[ \\t]*(?:\\[[^\\]\\r\\n;]*\\][ \\t]*)*\\(|\\(|#))",
+                    "end": ";|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.module.inst.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "support.type.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#comments"
+                        },
+                        {
+                            "match": "(?<![A-Za-z0-9_$])(?=(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))(?=(?:[ \\t]*\\[[^\\]\\r\\n;]*\\])*[ \\t]*\\()",
+                            "name": "entity.name.type.module.systemverilog"
+                        },
+                        {
+                            "include": "#module-param"
+                        },
+                        {
+                            "include": "#instance-port-list"
+                        },
+                        {
+                            "include": "#expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "bind-target": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(bind)[ \\t]+([A-Za-z_][A-Za-z0-9_$]*(?:[ \\t]*\\.[ \\t]*[A-Za-z_][A-Za-z0-9_$]*)*)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.type.module.systemverilog"
+                        }
+                    }
+                }
+            ]
+        },
+        "sva-keywords": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:and|not|or)(?![A-Za-z0-9_$])",
+                    "name": "keyword.operator.logical.systemverilog"
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_$])(?:sync_accept_on|sync_reject_on|s_eventually|s_until_with|first_match|eventually|s_nexttime|throughout|until_with|accept_on|intersect|reject_on|nexttime|s_always|disable|implies|s_until|always|strong|within|until|weak|iff)(?![A-Za-z0-9_$])",
+                    "name": "keyword.sva.systemverilog"
+                }
+            ]
+        },
+        "sva-groups": {
+            "patterns": [
+                {
+                    "begin": "\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\[",
+                    "end": "\\]|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.brackets.begin.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.brackets.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "\\{",
+                    "end": "\\}|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "keyword.operator.bitwise.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "keyword.operator.bitwise.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                }
+            ]
+        },
+        "sva-expression": {
+            "patterns": [
+                {
+                    "include": "#comments"
+                },
+                {
+                    "include": "#strings"
+                },
+                {
+                    "include": "#escaped-identifiers"
+                },
+                {
+                    "include": "#directives"
+                },
+                {
+                    "include": "#sva-keywords"
+                },
+                {
+                    "include": "#sva-repetition"
+                },
+                {
+                    "include": "#sva-groups"
+                },
+                {
+                    "include": "#expression"
+                }
+            ]
+        },
+        "sva-declarations": {
+            "patterns": [
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(?=(?:(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+)[ \\t]*:[ \\t]*)?(?:assert|assume|cover|restrict|expect)[ \\t]+(?:property|sequence)[ \\t]*\\()(?:((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))[ \\t]*(:)[ \\t]*)?(assert|assume|cover|restrict|expect)[ \\t]+(property|sequence)[ \\t]*\\(",
+                    "end": "\\)|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|ro(?:gram|perty))|sequence|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.sva.assertion.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "entity.name.sva.systemverilog"
+                        },
+                        "2": {
+                            "name": "keyword.operator.systemverilog"
+                        },
+                        "3": {
+                            "name": "keyword.sva.systemverilog"
+                        },
+                        "4": {
+                            "name": "keyword.sva.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.parens.end.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(property)[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "end": "(?<![A-Za-z0-9_$])(endproperty)(?![A-Za-z0-9_$])|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|rogram)|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.property.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.sva.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.sva.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                },
+                {
+                    "begin": "(?<![A-Za-z0-9_$])(sequence)[ \\t]+((?!(?:(?:a(?:ccept_on|l(?:ias|ways(?:_(?:comb|ff|latch))?)|nd|ss(?:ert|ign|ume)|utomatic)|b(?:e(?:fore|gin)|i(?:n(?:d|s(?:of)?)|t)|reak|uf(?:if[01])?|yte)|c(?:ase(?:[xz])?|ell|h(?:andle|ecker)|l(?:ass|ocking)|mos|o(?:n(?:fig|st(?:raint)?|t(?:ext|inue))|ver(?:group|point)?)|ross)|d(?:e(?:assign|f(?:ault|param)|sign)|is(?:able|t)|o)|e(?:dge|lse|n(?:d(?:c(?:ase|hecker|l(?:ass|ocking)|onfig)|function|g(?:enerate|roup)|interface|module|p(?:ackage|r(?:imitive|o(?:gram|perty)))|s(?:equence|pecify)|ta(?:ble|sk))?|um)|vent(?:ually)?|x(?:p(?:ect|ort)|te(?:nds|rn)))|f(?:i(?:nal|rst_match)|or(?:ce|e(?:ach|ver)|k)?|unction)|g(?:en(?:erate|var)|lobal)|highz[01]|i(?:f(?:f|none)?|gnore_bins|llegal_bins|mp(?:l(?:ements|ies)|ort)|n(?:cdir|itial|[op]ut|s(?:ide|tance)|t(?:e(?:ger|r(?:connect|face|sect)))?))|join(?:_(?:any|none))?|l(?:arge|et|ib(?:list|rary)|o(?:cal(?:param)?|gic|ngint))|m(?:a(?:cromodule|tches)|edium|od(?:port|ule))|n(?:and|e(?:gedge|ttype|w|xttime)|mos|o(?:r|showcancelled|t(?:if[01])?)|ull)|o(?:ption|r|utput)|p(?:a(?:ck(?:age|ed)|rameter)|mos|osedge|r(?:i(?:mitive|ority)|o(?:cess|gram|perty|tected))|u(?:l(?:l(?:[01]|down|up)|sestyle_on(?:detect|event))|re))|r(?:and(?:c(?:ase)?|sequence)?|[cnp]mos|e(?:al(?:time)?|[fg]|ject_on|lease|peat|strict|turn)|tran(?:if[01])?)|s(?:_(?:always|eventually|nexttime|until(?:_with)?)|calared|equence|ho(?:rt(?:int|real)|wcancelled)|igned|mall|o(?:ft|lve)|pec(?:ify|param)|t(?:atic|d|r(?:ing|ong(?:[01])?|uct))|up(?:er|ply[01])|ync_(?:accept_on|reject_on))|t(?:a(?:ble|gged|sk)|h(?:is|roughout)|ime(?:precision|unit)?|r(?:an(?:if[01])?|i(?:[01]|and|or|reg)?)|ype(?:_option|def)?)|u(?:n(?:i(?:on|que0?)|signed|t(?:il(?:_with)?|yped))|se|wire)|v(?:ar|ectored|irtual|oid)|w(?:a(?:it(?:_order)?|nd)|eak(?:[01])?|hile|i(?:ldcard|re|th(?:in)?)|or)|x(?:nor|or)))(?![A-Za-z0-9_$]))(?:[A-Za-z_][A-Za-z0-9_$]*|\\\\[^\\s]+))",
+                    "end": "(?<![A-Za-z0-9_$])(endsequence)(?![A-Za-z0-9_$])|(?=^[ \\t]*(?:(?:end(?:c(?:hecker|lass)|function|interface|module|p(?:ackage|rogram)|task)|m(?:acromodule|odule)))(?![A-Za-z0-9_$]))",
+                    "name": "meta.sequence.systemverilog",
+                    "beginCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        },
+                        "2": {
+                            "name": "entity.name.function.systemverilog"
+                        }
+                    },
+                    "endCaptures": {
+                        "1": {
+                            "name": "keyword.control.systemverilog"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#sva-expression"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

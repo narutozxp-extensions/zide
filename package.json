@@ -1,52 +1,106 @@
 {
-  "name": "zide",
-  "displayName": "ZIDE",
-  "description": "narutozxp's ide",
-  "version": "0.0.1",
-  "engines": {
-    "vscode": "^1.142.0"
-  },
-  "categories": [
-    "Other"
-  ],
-  "activationEvents": [],
-  "main": "./dist/extension.js",
-  "contributes": {
-    "commands": [
-      {
-        "command": "zide.helloWorld",
-        "title": "Hello World"
-      }
-    ]
-  },
-  "scripts": {
-    "vscode:prepublish": "npm run package",
-    "compile": "npm run check-types && npm run lint && node esbuild.js",
-    "watch": "npm-run-all -p watch:*",
-    "watch:esbuild": "node esbuild.js --watch",
-    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-    "package": "npm run check-types && npm run lint && node esbuild.js --production",
-    "compile-tests": "tsc -p . --outDir out",
-    "watch-tests": "tsc -p . -w --outDir out",
-    "pretest": "npm run compile-tests && npm run compile && npm run lint",
-    "check-types": "tsc --noEmit",
-    "lint": "eslint src",
-    "test": "vscode-test"
-  },
-  "devDependencies": {
-    "@types/vscode": "^1.146.0",
-    "@types/mocha": "^10.0.10",
-    "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
-    "esbuild": "^0.28.1",
-    "npm-run-all": "^4.1.5",
-    "typescript": "^6.0.3",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
-  },
-  "overrides": {
-    "diff": "^8.0.4",
-    "serialize-javascript": "^7.0.6"
-  }
+    "name": "zide",
+    "displayName": "ZIDE",
+    "description": "narutozxp's ide",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/narutozxp-extensions/zide.git"
+    },
+    "version": "0.0.1",
+    "engines": {
+        "vscode": "^1.142.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "activationEvents": [],
+    "main": "./dist/extension.js",
+    "files": [
+        "dist/extension.js",
+        "LICENSE",
+        "syntaxes/",
+        "configs/",
+        "icons/"
+    ],
+    "contributes": {
+        "commands": [
+            {
+                "command": "zide.helloWorld",
+                "title": "Hello World"
+            }
+        ],
+        "languages": [
+            {
+                "id": "verilog",
+                "extensions": [
+                    ".v",
+                    ".V"
+                ],
+                "configuration": "./configs/verilog.configuration.json",
+                "icon": {
+                    "light": "./icons/light/verilog.svg",
+                    "dark": "./icons/dark/verilog.svg"
+                }
+            },
+            {
+                "id": "systemverilog",
+                "extensions": [
+                    ".sv",
+                    ".SV"
+                ],
+                "configuration": "./configs/systemverilog.configuration.json",
+                "icon": {
+                    "light": "./icons/light/systemverilog.svg",
+                    "dark": "./icons/dark/systemverilog.svg"
+                }
+            }
+        ],
+        "grammars": [
+            {
+                "language": "verilog",
+                "scopeName": "source.verilog",
+                "path": "./syntaxes/verilog.tmLanguage.json"
+            },
+            {
+                "language": "systemverilog",
+                "scopeName": "source.systemverilog",
+                "path": "./syntaxes/systemverilog.tmLanguage.json"
+            }
+        ]
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run package",
+        "compile": "npm run check-types && npm run lint && node esbuild.js",
+        "watch": "npm-run-all -p watch:*",
+        "watch:esbuild": "node esbuild.js --watch",
+        "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+        "package": "npm run check-types && npm run lint && node esbuild.js --production",
+        "compile-tests": "tsc -p . --outDir out",
+        "watch-tests": "tsc -p . -w --outDir out",
+        "pretest": "npm run compile-tests && npm run compile && npm run lint",
+        "check-types": "tsc --noEmit",
+        "lint": "eslint src",
+        "test": "vscode-test",
+        "vsix": "vsce package"
+    },
+    "dependencies": {
+        "vscode-languageclient": "11.0.1"
+    },
+    "devDependencies": {
+        "@types/mocha": "^10.0.10",
+        "@types/node": "24.x",
+        "@types/vscode": "^1.142.0",
+        "@vscode/test-cli": "^0.0.15",
+        "@vscode/test-electron": "^3.0.0",
+        "@vscode/vsce": "^4.1.1",
+        "esbuild": "^0.28.1",
+        "eslint": "^10.5.0",
+        "npm-run-all": "^4.1.5",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.61.1"
+    },
+    "overrides": {
+        "diff": "^8.0.4",
+        "serialize-javascript": "^7.0.6"
+    }
 }

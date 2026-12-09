@@ -1,0 +1,112 @@
+{
+    "comments": {
+        "lineComment": "//",
+        "blockComment": ["/*", "*/"]
+    },
+    "brackets": [
+        ["{", "}"],
+        ["[", "]"],
+        ["(", ")"],
+        ["begin", "end"],
+        ["case", "endcase"],
+        ["casex", "endcase"],
+        ["casez", "endcase"],
+        ["randcase", "endcase"],
+        ["fork", "join"],
+        ["fork", "join_any"],
+        ["fork", "join_none"],
+        ["generate", "endgenerate"],
+        ["module", "endmodule"],
+        ["macromodule", "endmodule"],
+        ["function", "endfunction"],
+        ["task", "endtask"],
+        ["primitive", "endprimitive"],
+        ["table", "endtable"],
+        ["specify", "endspecify"],
+        ["config", "endconfig"],
+        ["interface", "endinterface"],
+        ["package", "endpackage"],
+        ["class", "endclass"],
+        ["program", "endprogram"],
+        ["checker", "endchecker"],
+        ["clocking", "endclocking"],
+        ["covergroup", "endgroup"],
+        ["property", "endproperty"],
+        ["sequence", "endsequence"],
+        ["randsequence", "endsequence"],
+        ["`ifdef", "`endif"],
+        ["`ifndef", "`endif"],
+        ["`celldefine", "`endcelldefine"]
+    ],
+    "colorizedBracketPairs": [
+        ["{", "}"],
+        ["[", "]"],
+        ["(", ")"],
+        ["begin", "end"],
+        ["case", "endcase"],
+        ["casex", "endcase"],
+        ["casez", "endcase"],
+        ["generate", "endgenerate"],
+        ["randcase", "endcase"]
+    ],
+    "autoClosingPairs": [
+        {"open": "{", "close": "}", "notIn": ["string", "comment"]},
+        {"open": "[", "close": "]", "notIn": ["string", "comment"]},
+        {"open": "(", "close": ")", "notIn": ["string", "comment"]},
+        {"open": "\"", "close": "\"", "notIn": ["string", "comment"]},
+        {"open": "/*", "close": "*/", "notIn": ["string", "comment"]}
+    ],
+    "surroundingPairs": [
+        ["{", "}"],
+        ["[", "]"],
+        ["(", ")"],
+        ["\"", "\""]
+    ],
+    "autoCloseBefore": ";:.,=)]} \n\t",
+    "wordPattern": "(?:\\\\[^\\s]+(?=\\s|$)|(?:[0-9][0-9_]*)?'[sS]?(?:[bB][01xXzZ?][01xXzZ?_]*|[oO][0-7xXzZ?][0-7xXzZ?_]*|[dD][0-9xXzZ?][0-9xXzZ?_]*|[hH][0-9a-fA-FxXzZ?][0-9a-fA-FxXzZ?_]*)|'[01xXzZ]|[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?(?:fs|ps|ns|us|ms|s)?|`?[A-Za-z_$][A-Za-z0-9_$]*)",
+    "indentationRules": {
+        "increaseIndentPattern": "^(?!\\s*(?://|/\\*|`))(?:\\s*(?:(?:virtual|local|protected|static|automatic)\\s+)*(?<![\\w$`])(?:module|macromodule|primitive|config|function|task|generate|specify|table|checker|class|covergroup|interface|package|program|property|sequence)(?![\\w$])(?!(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*(?<![\\w$`])(?:endinterface|endprimitive|endclocking|endfunction|endgenerate|endproperty|endsequence|endchecker|endpackage|endprogram|endspecify|endconfig|endmodule|join_none|endclass|endgroup|endtable|join_any|endcase|endtask|join|end)(?![\\w$]))(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*|(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*(?<![\\w$`])(?:begin|fork)(?![\\w$])(?:\\s*:\\s*[A-Za-z_][A-Za-z0-9_$]*)?|\\s*(?:(?:unique0?|priority)\\s+)?(?<![\\w$`])(?:case|casex|casez)(?![\\w$])\\s*\\((?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\)|\\s*(?<![\\w$`])(?:randcase)(?![\\w$])|\\s*(?<![\\w$`])(?:randsequence)(?![\\w$])\\s*\\((?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\)|\\s*(?:(?:default|global)\\s+)?(?<![\\w$`])(?:clocking)(?![\\w$])\\s+(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*@(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*|(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\((?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/\\)])*|(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\[(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/\\]])*|(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\{(?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/\\}])*)[ \\t]*(?://.*|/\\*[^*]*(?:\\*(?!/)[^*]*)*(?:\\*/[ \\t]*)?)?$",
+        "decreaseIndentPattern": "^\\s*(?:(?<![\\w$`])(?:endinterface|endprimitive|endclocking|endfunction|endgenerate|endproperty|endsequence|endchecker|endpackage|endprogram|endspecify|endconfig|endmodule|join_none|endclass|endgroup|endtable|join_any|endcase|endtask|join|end)(?![\\w$])|[)\\]}])",
+        "indentNextLinePattern": "^\\s*(?:end\\s+)?(?:(?:unique0?|priority)\\s+)?(?:(?:else\\s+)?(?:(?<![\\w$`])(?:if|for|while|repeat|wait|always|foreach|always_ff|always_comb|always_latch)(?![\\w$]))\\s*(?:@\\s*)?\\((?:\"(?:\\\\.|[^\"\\\\])*\"|/\\*[^*]*(?:\\*(?!/)[^*]*)*\\*/|\\\\[^\\s]+(?=\\s|$)|/(?![/*])|[^\"\\\\/])*\\)|(?<![\\w$`])(?:else|always|initial|forever|always_comb|always_latch|final)(?![\\w$])|(?:(?<![\\w$`])(?:always|always_ff|always_comb|always_latch)(?![\\w$]))\\s*@\\s*\\*)[ \\t]*(?://.*|/\\*[^*]*(?:\\*(?!/)[^*]*)*(?:\\*/[ \\t]*)?)?$",
+        "unIndentedLinePattern": "^\\s*(?://|/\\*|\\*(?:\\s|/|$)|`(?:define|undef|undefineall|ifdef|ifndef|elsif|else|endif|include|timescale|default_nettype|celldefine|endcelldefine|resetall|line|pragma|begin_keywords|end_keywords|unconnected_drive|nounconnected_drive)\\b)"
+    },
+    "folding": {
+        "offSide": false,
+        "markers": {
+            "start": "^\\s*(?://\\s*#?region\\b|`(?:ifdef|ifndef|celldefine)\\b)",
+            "end": "^\\s*(?://\\s*#?endregion\\b|`(?:endif|endcelldefine)\\b)"
+        }
+    },
+    "onEnterRules": [
+        {
+            "beforeText": "^\\s*/\\*\\*?(?!/)(?:(?!\\*/).)*$",
+            "afterText": "^\\s*\\*/",
+            "action": {
+                "indent": "indentOutdent",
+                "appendText": " * "
+            }
+        },
+        {
+            "beforeText": "^\\s*/\\*\\*?(?!/)(?:(?!\\*/).)*$",
+            "action": {
+                "indent": "none",
+                "appendText": " * "
+            }
+        },
+        {
+            "beforeText": "^\\s* \\*(?:[ \\t].*)?$",
+            "previousLineText": "^\\s*(?:/\\*\\*?(?!/)|\\*(?!/))",
+            "action": {
+                "indent": "none",
+                "appendText": "* "
+            }
+        },
+        {
+            "beforeText": "^\\s* \\*/\\s*$",
+            "action": {
+                "indent": "none",
+                "removeText": 1
+            }
+        }
+    ]
+}
