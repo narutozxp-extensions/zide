@@ -1,6 +1,7 @@
 {
     "name": "zide",
     "displayName": "ZIDE",
+    "publisher": "narutozxp",
     "description": "narutozxp's ide",
     "repository": {
         "type": "git",

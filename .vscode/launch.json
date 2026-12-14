@@ -11,7 +11,8 @@
 			"request": "launch",
 			"args": [
                 "${workspaceFolder}/test-workspace",
-				"--extensionDevelopmentPath=${workspaceFolder}"
+				"--extensionDevelopmentPath=${workspaceFolder}",
+                "--log=narutozxp.zide:trace"
 			],
 			"outFiles": [
 				"${workspaceFolder}/dist/**/*.js"
